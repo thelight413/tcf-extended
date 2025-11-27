@@ -1,0 +1,35 @@
+#team-cards {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 20px;
+}
+.team-card {
+    min-width: 21%;
+    width: 21%;
+    background: #fff;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    border-radius: 4px;
+    padding: 20px;
+    text-align: center;
+    font-family: sans-serif;
+}
+.team-card .name {
+    font-size: 18px;
+    font-weight: 600;
+	color: black;
+}
+.team-card .total {
+    color: black;
+    margin-top: 10px;
+}
+#load-more-teams-btn {
+    padding: 10px 20px;
+    font-size: 16px;
+    margin-top: 20px;
+	cursor:pointer;
+}
+@media(max-width: 767px){
+	.team-card{
+		width: 100%;
+	}
+}
