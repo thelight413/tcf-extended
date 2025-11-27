@@ -119,7 +119,7 @@ class TCF_Buy_Now_Button {
     }
 
     public function handle_buy_now() {
-//         check_ajax_referer('tcf-buy-now-nonce', 'nonce');
+        check_ajax_referer('tcf-buy-now-nonce', 'nonce');
 
         $product_id = isset($_POST['product_id']) ? intval($_POST['product_id']) : 0;
         $quantity = isset($_POST['quantity']) ? intval($_POST['quantity']) : 1;
@@ -134,7 +134,6 @@ class TCF_Buy_Now_Button {
 
         // Add product to cart with buy now meta
         $cart_item_data = array('_buy_now' => true);
-		error_log("BUY NOW");
         $added = WC()->cart->add_to_cart($product_id, $quantity, 0, array(), $cart_item_data);
 
         if ($added) {
@@ -192,14 +191,14 @@ class TCF_Buy_Now_Button {
             $item_data[] = array(
                 'key'     => 'Purchase Type',
                 'value'   => 'Buy Now',
-                'display' => 'Buy Now Price',
+                'display' => '',
             );
         }
 		 if (isset($cart_item['_buy_highest_ticket']) && $cart_item['_buy_highest_ticket']) {
             $item_data[] = array(
                 'key'     => 'Purchase Type',
                 'value'   => 'Buy highest ticket',
-                'display' => 'Buy highest ticket',
+                'display' => '',
             );
         }
 		
@@ -223,13 +222,13 @@ class TCF_Buy_Now_Button {
         $buy_now = $item->get_meta('_buy_now');
         if ($buy_now === 'yes') {
             echo '<div class="buy-now-meta">';
-            echo '<strong>Purchase Type:</strong> Buy Now';
+//             echo '<strong>Purchase Type:</strong> Buy Now';
             echo '</div>';
         }
 		$buy_now = $item->get_meta('_buy_highest_ticket');
         if ($buy_now === 'yes') {
             echo '<div class="buy-highest-ticket-meta">';
-            echo '<strong>Purchase Type:</strong> Buy Highest Available Ticket';
+//             echo '<strong>Purchase Type:</strong> Buy Highest Available Ticket';
             echo '</div>';
         }
     }

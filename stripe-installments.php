@@ -193,24 +193,8 @@ function handle_subscription_creation() {
 		'subdomain' => $subdomain
     ];
     // Send to Server A
-//     $payment_intent_id = $order->get_meta('_stripe_intent_id');
-
-// 	if ( $payment_intent_id ) {
-// 		try {
-// 			$response = WC_Stripe_API::request(
-// 				array(), // No body needed
-// 				"payment_intents/{$payment_intent_id}/cancel"
-// 			);
-
-// 			$order->add_order_note("Stripe PaymentIntent canceled via Woo wrapper: {$payment_intent_id}");
-// // 			$order->update_meta_data('_stripe_intent_cancelled', true);
-// 			$order->save();
-
-// 		} catch ( Exception $e ) {
-// 			error_log('Woo Stripe PI cancel failed: ' . $e->getMessage());
-// 		}
-// 	}
-    $response = wp_remote_post('https://us-central1-tcf-backend.cloudfunctions.net/recurring_donations_v2/create-with-pm/'.$subdomain.'/'.$cause_id, [
+    
+    $response = wp_remote_post('https://us-central1-tcf-backend-prod.cloudfunctions.net/recurring_donations_v2/create-with-pm/'.$subdomain.'/'.$cause_id, [
         'headers' => ['Content-Type' => 'application/json'],
         'body'    => json_encode($payload),
         'timeout' => 30,
@@ -221,7 +205,6 @@ function handle_subscription_creation() {
     
     $body = json_decode(wp_remote_retrieve_body($response), true);
     $subscription_id = $body['data']['id'] ?? null;
-    error_log(json_encode($body));
     if (!$subscription_id) {
         $error_msg = isset($body['message']) ? $body['message'] : 'Unknown error';
         wp_send_json_error(['message' => 'Failed to create subscription: ' . $error_msg]);
@@ -230,28 +213,8 @@ function handle_subscription_creation() {
     // Update order with subscription info
     $order->update_meta_data('_stripe_external_subscription_id', $subscription_id);
     $order->update_meta_data('_subscription_installment_months', $installment_months);
-    $order->update_meta_data('_stripe_charge_captured', true );
-	$payment_intent_id = $order->get_meta('_stripe_intent_id');
+        $order->update_meta_data('_stripe_intent_id', '123');
 
-	if ( $payment_intent_id ) {
-		try {
-			$response = WC_Stripe_API::request(
-				array(), // No body needed
-				"payment_intents/{$payment_intent_id}/cancel"
-			);
-			error_log(json_encode($response));
-			$order->add_order_note("Stripe PaymentIntent canceled via Woo wrapper: {$payment_intent_id}");
-// 			$order->update_meta_data('_stripe_intent_cancelled', true);
-			$order->save();
-
-		} catch ( Exception $e ) {
-			error_log('Woo Stripe PI cancel failed: ' . $e->getMessage());
-		}
-	}
-	$order->update_meta_data('_stripe_intent_id', '123' );
-
-	
-	$order->update_status('completed');
     $monthly_amount = number_format($installment_amount/100, 2);
     $order->add_order_note("Installment plan created: {$installment_months} months, \${$monthly_amount} per month. Subscription ID: {$subscription_id}");
     $order->save();

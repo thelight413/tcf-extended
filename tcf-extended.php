@@ -46,7 +46,7 @@ add_filter( 'woocommerce_coupons_enabled', 'hide_coupon_field_on_cart' );
 //             'class'    => array('form-row-wide'),
 //             'required' => true,
 //             'label'    => "I understand that I'm ordering ".$cart_count." tickets.",
-//         ), false);
+//         ), WC()->checkout->get_value('quantity_approval'));
 //     }
 // }
 
